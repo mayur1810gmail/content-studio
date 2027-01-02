@@ -1,0 +1,24 @@
+PASS locked without ALLOW_PAID_MEDIA
+PASS paid voice refused when locked
+PASS paid image refused when locked
+PASS no request reached the paid service while locked
+PASS ready when unlocked
+PASS unconfirmed paid voice refused
+PASS confirmPaid must be exactly true
+PASS no request reached the paid service without confirmation
+PASS paid voice made
+PASS ElevenLabs request shape
+PASS Hindi text sent as UTF-8
+PASS voice set on the script
+PASS paid image made
+PASS Gemini image request shape
+PASS prompt uses look + visual
+PASS image set on the right scene
+PASS image monthly cap enforced
+PASS voice monthly cap enforced (characters)
+PASS capped calls never reached the service
+PASS usage logged
+PASS unknown scene refused
+PASS assets in library
+
+22 passed, 0 failed

@@ -1,0 +1,49 @@
+PASS migrates to version 6+
+PASS status: off, nothing connected
+PASS queue says connect first
+PASS latest render auto-picked as video
+PASS story = post yourself
+PASS X = open in X
+PASS publish refused while publishing is off
+PASS YouTube sign-in redirect with PKCE
+PASS redirect back to this computer
+PASS bad state refused
+PASS YouTube connected
+PASS state can't be reused
+PASS tokens encrypted in the database
+PASS tokens never sent to the browser
+PASS LinkedIn asks to post
+PASS LinkedIn connected
+PASS bad Meta token refused
+PASS bad page id refused
+PASS Meta connected
+PASS nothing posted while off
+PASS unconfirmed publish refused
+PASS unapproved draft refused
+PASS X is never posted by API
+PASS bad privacy refused
+PASS YouTube published
+PASS private by default, title and tags
+PASS expired token refreshed first
+PASS video bytes uploaded
+PASS never published twice
+PASS draft marked posted with link
+PASS Instagram Reel published
+PASS resumable Reel container
+PASS file uploaded with offset and size
+PASS waited for Instagram to finish processing
+PASS Facebook text post
+PASS LinkedIn post
+PASS LinkedIn author and version header
+PASS unknown media refused
+PASS Facebook video upload
+PASS numbers synced for YouTube + Instagram
+PASS synced numbers in analytics
+PASS auto-publish off by default
+PASS auto-publish switched on
+PASS bad privacy setting refused
+PASS scheduled post published by itself
+PASS disconnected account shows in queue
+PASS bad time refused
+
+47 passed, 0 failed

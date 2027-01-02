@@ -1,0 +1,68 @@
+import {
+  BarChart3,
+  Bot,
+  CalendarDays,
+  Camera,
+  ClipboardCheck,
+  Clapperboard,
+  Facebook,
+  FileText,
+  FolderOpen,
+  Frame,
+  Handshake,
+  Images,
+  Instagram,
+  Kanban,
+  LayoutDashboard,
+  Lightbulb,
+  Linkedin,
+  Mail,
+  Megaphone,
+  MessagesSquare,
+  Podcast,
+  Send,
+  Smartphone,
+  Sparkles,
+  Sun,
+  Target,
+  Users,
+  Wallet,
+  Youtube,
+} from "lucide-react";
+
+const MAP: Record<string, typeof Camera> = {
+  // Platforms
+  "Instagram Post": Instagram,
+  "Instagram Carousel": Images,
+  "Instagram Story": Smartphone,
+  "YouTube Short": Youtube,
+  "X Thread": MessagesSquare,
+  LinkedIn: Linkedin,
+  Facebook: Facebook,
+  Posters: Frame,
+  Newsletter: Mail,
+  Podcast: Podcast,
+  Calendar: CalendarDays,
+  // Pages
+  Today: Sun,
+  Overview: LayoutDashboard,
+  Pipeline: Kanban,
+  Ideas: Lightbulb,
+  Studio: Sparkles,
+  "Ad maker": Megaphone,
+  Videos: Clapperboard,
+  Library: FolderOpen,
+  Publish: Send,
+  Analytics: BarChart3,
+  Review: ClipboardCheck,
+  Brands: Handshake,
+  Accounts: Users,
+  Money: Wallet,
+  Goals: Target,
+  Automation: Bot,
+};
+
+export function Icon({ name, size = 18 }: { name: string; size?: number }) {
+  const I = MAP[name] ?? FileText;
+  return <I size={size} aria-hidden="true" />;
+}

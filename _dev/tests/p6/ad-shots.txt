@@ -1,0 +1,21 @@
+// Ad maker: open the seeded ad and shoot every step (desktop), then the new-ad form.
+const adSteps = async (prefix, width) => {
+  await go("Ad maker");
+  await js(`[...document.querySelectorAll('table button')].find((b) => b.closest('tr').textContent.includes('ChaiCup'))?.click()`);
+  await wait(1500);
+  const names = ["Script", "Scenes", "Clips", "Voice", "Kit"];
+  for (let i = 0; i < names.length; i++) {
+    await js(`document.querySelectorAll('.stepper button')[${i}].click()`);
+    await wait(1400);
+    await shot(`${prefix}-Ad-${i + 1}-${names[i]}`, width);
+  }
+  await js(`document.querySelector('.tools-box summary')?.click()`);
+  await wait(300);
+  await shot(`${prefix}-Ad-tools`, width, false);
+  await js(`[...document.querySelectorAll('button')].find((b) => b.textContent.includes('All ads'))?.click()`);
+  await wait(800);
+  await js(`[...document.querySelectorAll('table button')].find((b) => b.closest('tr').textContent.includes('Whiskers'))?.click()`);
+  await wait(1500);
+  await shot(`${prefix}-Ad-waiting`, width);
+};
+if (!ONLY || ONLY === "Ad maker") await adSteps("d", 1400);

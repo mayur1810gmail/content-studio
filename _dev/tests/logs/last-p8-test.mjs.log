@@ -1,0 +1,138 @@
+PASS migrates to version 9
+PASS foreign Host header refused (DNS-rebinding guard)
+PASS localhost Host (Vite proxy) allowed
+PASS no x-powered-by header
+PASS voice needs a name
+PASS two voices saved
+PASS idea picks the horror voice by keywords
+PASS cat idea picks the cat voice
+PASS bulk ideas get voices too
+PASS voice can be changed on an idea
+PASS repurpose prompt carries the channel voice
+PASS voice stats count approved / rejected / posted
+PASS learn prompt shows wins, rejects and views
+PASS empty learn reply refused
+PASS voice learned rules from results
+PASS drafts prompt uses the voice and learned rules
+PASS hook test needs a topic
+PASS hook test from an idea uses its voice
+PASS hooks prompt has count and voice
+PASS needs at least 2 variants
+PASS variants saved
+PASS winner suggested from CTR
+PASS winner must be one of the variants
+PASS winner picked
+PASS winning hook goes into the voice
+PASS empty paste refused
+PASS 4 comments pasted
+PASS same comment not added twice
+PASS free first guess flags brand, question, spam
+PASS brand deals first; author and post shown
+PASS sending is off in free mode
+PASS brand comment makes a notification
+PASS reply suggestions asked for all new comments
+PASS replies prompt has voice and comment ids
+PASS reply with unknown ids only is refused
+PASS suggestions saved; spam gets none
+PASS suggested reply must be approved before sending
+PASS reply approved
+PASS pasted comment: copy and post yourself
+PASS marked sent by hand
+PASS editing a reply approves it
+PASS spam ignored
+PASS brand comment turned into a lead
+PASS lead has stage and the comment on its timeline
+PASS no duplicate lead
+PASS fetch needs published posts
+PASS inbox filter by status
+PASS starter sources added
+PASS adding sources fetches nothing
+PASS custom feed must be https
+PASS channel id checked
+PASS channel id pulled from a channel link
+PASS feed on a private address refused
+PASS feed on loopback refused
+PASS redirect to a private address refused
+PASS fetched Google, Reddit and YouTube feeds
+PASS generic User-Agent only
+PASS Google Trends asked for India
+PASS niche detected; entities decoded
+PASS on-niche trend scores above a bigger off-niche one
+PASS horror subreddit counts as horror
+PASS competitor views per day
+PASS 'my niches' hides off-niche trends
+PASS competitor: what's working
+PASS fetching again adds no duplicates
+PASS trend saved as an idea with the right voice
+PASS dismissed trend hidden
+PASS trend brief asked
+PASS brief prompt lists channels and trends
+PASS brief ideas land in the Ideas inbox
+PASS brief idea gets the cat voice
+PASS brief saved; daily fetch off by default
+PASS daily fetch toggled, bad time ignored
+PASS task needs a title
+PASS time without a date means today
+PASS bad date refused
+PASS monthly task moves to next month when done
+PASS one-off task ticked
+PASS un-ticked
+PASS today view: due and overdue
+PASS habit streak counts days in a row
+PASS can't tick the future
+PASS untick today keeps yesterday's streak
+PASS note saved and found
+PASS due day 1-31
+PASS bill due today
+PASS bill paid, next due next month
+PASS paying a bill logs the expense
+PASS amount must be positive
+PASS money summary by category
+PASS My day merges tasks, overdue and bills
+PASS My day shows content work too
+PASS task reminder and bill-due notifications appear
+PASS each reminder notifies once
+PASS waiting AI reply notifies
+PASS mark one read
+PASS mark all read
+PASS assistant sees personal day and tools
+PASS assistant actions ran
+PASS log_habit found the existing habit
+PASS bill and task saved
+PASS phone access off by default; push key made locally
+PASS pairing refused while phone access is off
+PASS push only to browser push services
+PASS push keys checked
+PASS no push leaves while ALLOW_PUSH is off
+PASS push subscription saved
+PASS aes128gcm push with TTL
+PASS padding delimiter present
+PASS push payload decrypts in the 'browser'
+PASS VAPID JWT signature valid
+PASS VAPID claims: audience, contact from PUSH_CONTACT, expiry
+PASS same key as shown in the app
+PASS fake Meta page connected
+PASS comments fetched from the connected page
+PASS fetching again adds no duplicates
+PASS fetched comments flagged
+PASS sending needs a confirm
+PASS reply sent through the (fake) API
+PASS the approved text was sent
+PASS never sent twice
+PASS home-network address ranges
+PASS loopback detection
+PASS private address check for feeds
+PASS laptop always allowed
+PASS internet address refused
+PASS unpaired phone gets 401 on the API
+PASS unpaired phone is sent to the pairing page
+PASS pairing page and manifest open
+PASS foreign host refused for phones too
+PASS wrong code refused
+PASS right code pairs the phone (HttpOnly, SameSite=Strict cookie)
+PASS code works only once
+PASS paired phone allowed
+PASS forged cookie refused
+PASS too many tries from one phone blocked
+
+136 passed, 0 failed

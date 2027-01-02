@@ -1,65 +1,109 @@
-import { extra, removeIdea } from "./extra.ts";
-try { process.loadEnvFile(); } catch {}
-import { mkdirSync, writeFileSync } from "node:fs";
-import { randomUUID } from "node:crypto";
+import "./env.ts"; // must be first: loads .env before anything reads process.env
+import { existsSync } from "node:fs";
+import { createServer as createHttps } from "node:https";
+import { resolve } from "node:path";
 import express from "express";
-import { db } from "./db.ts";
-import { buildPrompt, parseReply, gemini } from "./provider.ts";
-import type { Idea } from "../shared/types.ts";
+import "./db/index.ts";
+import { startScheduler } from "./jobs/scheduler.ts";
+import { startWorker } from "./jobs/worker.ts";
+import { errorHandler } from "./lib/http.ts";
+import { providerBlock, providerInfo } from "./providers/index.ts";
+import { ads } from "./routes/ads.ts";
+import { agents } from "./routes/agents.ts";
+import { assets } from "./routes/assets.ts";
+import { media } from "./routes/media.ts";
+import { phase7 } from "./routes/phase7.ts";
+import { phase8 } from "./routes/phase8.ts";
+import { phase9 } from "./routes/phase9.ts";
+import { requireAuth } from "./auth.ts";
+import { startBackupTimer } from "./backup.ts";
+import { guard, lanAddresses, lanEnabled, tlsOptions } from "./lan.ts";
+import { startNotificationTimer } from "./notifications.ts";
+import { startWorkflowTimer } from "./workflows.ts";
+import { drafts } from "./routes/drafts.ts";
+import { ideas } from "./routes/ideas.ts";
+import { insights } from "./routes/insights.ts";
+import { publishing } from "./routes/publish.ts";
+import { jobs } from "./routes/jobs.ts";
+import { brands, channels, goals, scripts, transactions } from "./routes/records.ts";
 
+const PORT = Number(process.env.PORT) || 3001;
 const app = express();
+app.disable("x-powered-by");
+// First: foreign Host headers, outside devices and unpaired phones are refused.
+app.use(guard);
+// Then: every /api call needs a signed-in session (a few sign-in routes excepted).
+app.use(requireAuth);
+app.use("/api/growth/import/csv", express.json({ limit: "6mb" }));
 app.use(express.json({ limit: "1mb" }));
-const idea = (id: string) => db.prepare("SELECT * FROM ideas WHERE id=?").get(Number(id)) as unknown as Idea | undefined;
 
-app.get("/api/ideas", (_q, res) => { res.json(db.prepare("SELECT * FROM ideas ORDER BY id DESC").all()); });
-app.post("/api/ideas", (req, res) => {
-  const { text, language, format } = req.body;
-  if (!text?.trim()) { res.status(400).json({ error: "Type an idea first." }); return; }
-  const r = db.prepare("INSERT INTO ideas (text,language,format) VALUES (?,?,?)").run(text.trim(), language, format);
-  res.json({ id: Number(r.lastInsertRowid) });
+app.get("/api/provider", (_req, res) => {
+  res.json(providerInfo());
 });
-app.get("/api/ideas/:id/prompt", (req, res) => {
-  const i = idea(req.params.id);
-  if (!i) { res.sendStatus(404); return; }
-  res.json({ prompt: buildPrompt(i) });
+app.use("/api", agents);
+app.use("/api", media);
+app.use("/api", insights);
+app.use("/api", publishing);
+app.use("/api", ads);
+app.use("/api", phase7);
+app.use("/api", phase8);
+app.use("/api", phase9);
+app.use("/api/assets", assets);
+app.use("/api/ideas", ideas);
+app.use("/api/drafts", drafts);
+app.use("/api/jobs", jobs);
+app.use("/api/channels", channels);
+app.use("/api/brands", brands);
+app.use("/api/transactions", transactions);
+app.use("/api/goals", goals);
+app.use("/api/scripts", scripts);
+// Library files. nosniff: the browser must trust the stored type, never guess it.
+app.use(
+  "/api/files",
+  express.static("data/assets", {
+    setHeaders: (res) => res.setHeader("X-Content-Type-Options", "nosniff"),
+  }),
+);
+app.use("/api", (_req, res) => {
+  res.status(404).json({ error: "Unknown API route." });
 });
-app.get("/api/ideas/:id/drafts", (req, res) => { res.json(db.prepare("SELECT * FROM drafts WHERE ideaId=?").all(Number(req.params.id))); });
-app.post("/api/ideas/:id/drafts", (req, res) => {
-  if (!idea(req.params.id)) { res.sendStatus(404); return; }
-  try {
-    const add = db.prepare("INSERT INTO drafts (ideaId,platform,title,body) VALUES (?,?,?,?)");
-    const list = parseReply(String(req.body.reply));
-    db.prepare("DELETE FROM drafts WHERE ideaId=? AND status=?").run(Number(req.params.id), "draft");
-    for (const d of list) add.run(Number(req.params.id), d.platform, d.title, d.body);
-    res.json({ ok: true });
-  } catch { res.status(400).json({ error: "Could not read that reply. Paste the whole answer." }); }
+app.use(errorHandler);
+
+// The built app (npm run build), for phones and for running without Vite.
+const CLIENT = resolve("dist/client");
+if (existsSync(resolve(CLIENT, "index.html"))) {
+  app.use(
+    express.static(CLIENT, {
+      index: false,
+      setHeaders: (res, file) => {
+        res.setHeader("X-Content-Type-Options", "nosniff");
+        if (file.endsWith("sw.js")) res.setHeader("Cache-Control", "no-cache");
+      },
+    }),
+  );
+  app.get(["/", "/pair"], (_req, res) => res.sendFile(resolve(CLIENT, "index.html")));
+}
+
+startWorker();
+startScheduler();
+startWorkflowTimer();
+startNotificationTimer();
+startBackupTimer();
+
+// 127.0.0.1 only, unless LAN_ACCESS=yes (then paired home-Wi-Fi phones too).
+const host = lanEnabled() ? "0.0.0.0" : "127.0.0.1";
+const tls = lanEnabled() ? tlsOptions() : null;
+const server = tls ? createHttps(tls, app) : app;
+server.listen(PORT, host, () => {
+  console.log(`API on ${tls ? "https" : "http"}://127.0.0.1:${PORT} · AI provider: ${providerInfo().label}`);
+  if (lanEnabled())
+    console.log(
+      `Phone access on: ${
+        lanAddresses()
+          .map((a) => `${tls ? "https" : "http"}://${a}:${PORT}`)
+          .join(", ") || "no home network found"
+      } (paired devices only)`,
+    );
+  const block = providerBlock();
+  if (block) console.warn(block);
 });
-app.patch("/api/drafts/:id", (req, res) => {
-  const { body, status } = req.body;
-  db.prepare("UPDATE drafts SET body=COALESCE(?,body), status=COALESCE(?,status) WHERE id=?").run(body ?? null, status ?? null, Number(req.params.id));
-  res.json({ ok: true });
-});
-app.use("/api/files", express.static("data/assets"));
-app.get("/api/ideas/:id/assets", (req, res) => { res.json(db.prepare("SELECT * FROM assets WHERE ideaId=?").all(Number(req.params.id))); });
-app.post("/api/ideas/:id/assets", express.raw({ type: ["image/png", "image/jpeg", "image/webp"], limit: "15mb" }), (req, res) => {
-  if (!idea(req.params.id) || !Buffer.isBuffer(req.body)) { res.status(400).json({ error: "Use a PNG, JPG or WebP image." }); return; }
-  mkdirSync("data/assets", { recursive: true });
-  const file = `${randomUUID()}.${String(req.headers["content-type"]).split("/")[1]}`;
-  writeFileSync(`data/assets/${file}`, req.body);
-  db.prepare("INSERT INTO assets (ideaId,file) VALUES (?,?)").run(Number(req.params.id), file);
-  res.json({ ok: true });
-});
-app.post("/api/ideas/:id/generate", async (req, res) => {
-  const i = idea(req.params.id);
-  if (!i) { res.sendStatus(404); return; }
-  try {
-    const list = parseReply(await gemini(buildPrompt(i)));
-    db.prepare("DELETE FROM drafts WHERE ideaId=? AND status=?").run(i.id, "draft");
-    const add = db.prepare("INSERT INTO drafts (ideaId,platform,title,body) VALUES (?,?,?,?)");
-    for (const d of list) add.run(i.id, d.platform, d.title, d.body);
-    res.json({ ok: true });
-  } catch (e) { res.status(400).json({ error: (e as Error).message }); }
-});
-extra(app);
-removeIdea(app);
-app.listen(3001, "127.0.0.1", () => console.log("API on http://127.0.0.1:3001"));

@@ -1,0 +1,5 @@
+Database migrated to version 1.
+Database migrated to version 2.
+Database migrated to version 3.
+API on http://127.0.0.1:3099 · AI provider: Copy and paste
+AI_PROVIDER=claude-code costs money or uses a Claude plan, so it is locked. Using copy and paste. Set ALLOW_PAID_AI=yes in .env only if the plan/account is yours.

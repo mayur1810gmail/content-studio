@@ -1,0 +1,63 @@
+PASS migrates to version 7
+PASS defaults: ChatGPT Images + Kling
+PASS several image and video tools to pick from
+PASS OpenAI text engine locked by default
+PASS brief without product refused
+PASS ad created with saved default tools
+PASS script prompt carries the brief
+PASS pasted script + style guide saved
+PASS rework needs a note
+PASS rework prompt includes old script and note
+PASS new script version, not yet approved
+PASS script approved with an edit
+PASS plan prompt has approved lines, style guide, scene count
+PASS unreadable plan reply refused
+PASS 3 scenes planned, all to do
+PASS hashtags cleaned (# and spaces removed)
+PASS no open AI step
+PASS pack: ChatGPT Images prompts
+PASS pack: Kling prompts with negative, duration, consistent character
+PASS pack: hashtags and music prompt
+PASS pack.json has prompts per scene
+PASS switching tools rewrites prompts, no AI call
+PASS unknown tool falls back to the default
+PASS scene rework prompt
+PASS only scene 2 changed
+PASS cannot approve a missing image
+PASS uploaded image approved
+PASS reject + edit one shot field
+PASS image used by an ad can't be deleted
+PASS in-app image generation locked
+PASS Kling locked
+PASS locked OpenAI engine → copy and paste, with the reason
+PASS unknown app-wide engine refused
+PASS free mode: the fake paid services were never called
+PASS paid status: Kling and OpenAI not ready
+PASS paid status ready with keys + opt-in
+PASS OpenAI text engine reworked scene 3 (JSON mode)
+PASS paid image needs confirmation
+PASS ChatGPT image generated (9:16 size, consistent character)
+PASS generated image waits for review
+PASS second image ok
+PASS image monthly cap enforced
+PASS paid images logged
+PASS Kling needs confirmation
+PASS Kling: image-to-video with first frame and 5s
+PASS Kling API prompt without copy-paste notes
+PASS clip downloaded after polling
+PASS scene 2 clip refused (image not approved / cap)
+PASS Kling monthly cap enforced
+PASS video script created from the ad
+PASS script has format, voice, clip per scene
+PASS re-sync keeps the same script and voice
+PASS 9:16 MP4 rendered with a Kling clip + images
+PASS 9:16 output is 1080×1920
+PASS 16:9 output is 1920×1080
+PASS app-wide AI engine switched in the app
+PASS default tools saved
+PASS engine back to .env setting
+PASS ad deleted
+PASS its images stay in the Library
+PASS only the local fake was contacted
+
+61 passed, 0 failed

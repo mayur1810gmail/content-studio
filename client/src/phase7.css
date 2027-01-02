@@ -1,0 +1,559 @@
+/* ---------- Phase 7: assistant, flow, post maker, repurpose, workflows, cast ---------- */
+
+/* Checkbox groups (platforms, formats) */
+fieldset.checks {
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 6px 12px 8px;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+fieldset.checks legend {
+  font-size: 0.8rem;
+  font-weight: 550;
+  color: var(--mut);
+  padding: 0 4px;
+}
+fieldset.checks label.check {
+  margin: 4px 0;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--text);
+  display: flex;
+}
+label.inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--mut);
+}
+label.inline select {
+  width: auto;
+  margin: 0;
+}
+.plain-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+  display: grid;
+  gap: 6px;
+}
+.plain-list > li {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--card-2);
+  gap: 8px;
+}
+.plain-list .chip {
+  margin-left: 6px;
+}
+
+/* ---- Assistant ---- */
+.chat {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 150px);
+  max-width: 920px;
+  margin: 0 auto;
+}
+.chat-log {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  padding: 6px 2px 12px;
+}
+.chat-log .empty .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 8px;
+}
+.bubble {
+  max-width: min(680px, 92%);
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+.bubble p {
+  margin: 0;
+}
+.bubble.user {
+  align-self: flex-end;
+  background: var(--blue-soft);
+  border-color: transparent;
+  border-bottom-right-radius: 4px;
+}
+.bubble.assistant {
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+}
+.bubble .actions {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+  white-space: normal;
+}
+.bubble .action {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--card);
+}
+.bubble .action.done {
+  border-color: var(--ok-soft);
+}
+.bubble .action.failed {
+  border-color: var(--bad-soft);
+}
+.bubble .action.skipped {
+  opacity: 0.6;
+}
+.bubble .actions > .main {
+  justify-self: start;
+}
+.chat-input {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.chat-input textarea {
+  flex: 1;
+  resize: vertical;
+  min-height: 44px;
+  margin: 0;
+}
+.chat-input button {
+  height: 44px;
+  width: 48px;
+  padding: 0;
+  justify-content: center;
+}
+p.small {
+  font-size: 0.75rem;
+  margin: 6px 0 0;
+}
+
+/* ---- Flow ---- */
+.lane {
+  margin-top: 14px;
+}
+.lane h3 {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mut);
+  margin: 0 0 8px;
+}
+.flow-nodes {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+}
+.flow-nodes > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.flow-arrow {
+  color: var(--mut);
+  flex: none;
+}
+.flow-node {
+  display: grid;
+  gap: 2px;
+  min-width: 118px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card-2);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+.flow-node:hover {
+  border-color: var(--blue);
+  transform: translateY(-1px);
+}
+.flow-node.has-you {
+  border-color: var(--warn);
+}
+.flow-node.has-failed {
+  border-color: var(--bad);
+}
+.flow-count {
+  font-size: 1.4rem;
+  font-weight: 650;
+  line-height: 1.1;
+}
+.flow-label {
+  font-size: 0.8rem;
+  color: var(--mut);
+}
+.flow-flags {
+  display: flex;
+  gap: 6px;
+  font-size: 0.72rem;
+}
+.flow-flags em {
+  font-style: normal;
+  font-weight: 600;
+}
+.flow-flags .you {
+  color: var(--warn);
+}
+.flow-flags .bad {
+  color: var(--bad);
+}
+.attention {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.att {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+.att .chip {
+  min-width: 76px;
+  justify-content: center;
+}
+
+/* ---- Post maker ---- */
+.slides {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.slide-card {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card-2);
+}
+.slide-card input,
+.slide-card textarea {
+  margin: 0;
+}
+.slide-pic {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: #1c1a2b;
+}
+.fmt-1x1 .slide-pic {
+  aspect-ratio: 1;
+}
+.fmt-9x16 .slide-pic {
+  aspect-ratio: 9 / 16;
+}
+.slide-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.slide-pic .pip {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+}
+.slide-empty {
+  height: 100%;
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  padding: 14px;
+  text-align: center;
+  color: #fff;
+}
+.slide-empty b {
+  font-size: 1rem;
+}
+.slide-empty span {
+  font-size: 0.78rem;
+  opacity: 0.8;
+}
+ol.thread {
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+
+/* ---- Repurpose ---- */
+.rep-item {
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 8px 12px;
+  margin-bottom: 8px;
+}
+.rep-item > summary {
+  cursor: pointer;
+}
+.rep-item .output {
+  white-space: pre-wrap;
+  max-height: 320px;
+  overflow: auto;
+}
+.cutter summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.seg-row input:not(.grow) {
+  width: 84px;
+  flex: none;
+}
+.seg-row input {
+  margin: 0;
+}
+.clip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.clip-grid video {
+  width: 100%;
+  border-radius: var(--r-sm);
+  background: #000;
+}
+
+/* ---- Workflows ---- */
+.wf-list,
+.run-list,
+.wf-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+  display: grid;
+  gap: 8px;
+}
+.wf-item {
+  display: flex;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card-2);
+}
+.wf-item .stack {
+  gap: 6px;
+  align-content: start;
+}
+.wf-chain {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.wf-step {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card-2);
+  position: relative;
+}
+.wf-step select {
+  margin: 0;
+}
+.wf-step .form-grid {
+  margin: 4px 0 0;
+}
+.wf-arrow {
+  position: absolute;
+  top: -15px;
+  left: 18px;
+  color: var(--mut);
+  background: var(--card);
+}
+.run-list details > summary {
+  cursor: pointer;
+  padding: 6px 0;
+}
+ol.log {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+  font-size: 0.85rem;
+  display: grid;
+  gap: 2px;
+}
+
+/* ---- Cast ---- */
+.ref-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.ref {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  margin: 0;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+}
+.ref img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ref button {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  padding: 0 6px;
+  min-height: 22px;
+}
+.cast-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  display: grid;
+  gap: 8px;
+}
+.cast-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card-2);
+}
+.cast-item p {
+  margin: 4px 0;
+}
+.cast-thumbs {
+  display: flex;
+  width: 96px;
+  height: 64px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--mut);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--card);
+}
+.cast-thumbs img {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  object-fit: cover;
+}
+.cast-item .stack {
+  gap: 6px;
+}
+ol.tips {
+  padding-left: 18px;
+  color: var(--mut);
+  font-size: 0.88rem;
+  display: grid;
+  gap: 4px;
+}
+.cast-tip {
+  display: grid;
+  gap: 4px;
+}
+.ref-row {
+  display: flex;
+  gap: 6px;
+}
+.ref-row img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+@media (max-width: 640px) {
+  .wf-item,
+  .cast-item {
+    flex-wrap: wrap;
+  }
+  .wf-item .stack,
+  .cast-item .stack {
+    grid-auto-flow: column;
+    width: 100%;
+  }
+  .flow-node {
+    min-width: calc(50vw - 40px);
+  }
+  .flow-arrow {
+    display: none;
+  }
+  .chat {
+    min-height: calc(100vh - 190px);
+  }
+}
+
+/* Review fixes */
+section ol.flow-nodes,
+section ol.wf-steps {
+  padding-left: 0;
+}
+.flow-nodes > li {
+  align-items: stretch;
+}
+.flow-arrow {
+  align-self: center;
+}
+.flow-node {
+  min-height: 78px;
+  align-content: start;
+}
+.slide-pic .pip {
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  border-color: transparent;
+}
+.mut .chip,
+td .chip {
+  margin-left: 6px;
+}
+@media (max-width: 640px) {
+  .ad-head label.inline,
+  .ad-head .tools-box,
+  .card > .row.wrap > h2.grow {
+    flex: 1 1 100%;
+  }
+}

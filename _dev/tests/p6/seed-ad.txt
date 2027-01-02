@@ -1,0 +1,27 @@
+// Phase 6: one finished-looking ad (script approved, 4 scenes, 2 images approved) and one waiting for a paste.
+mkdirSync(join(WORK, "data/assets"), { recursive: true });
+const img = (src, name) => {
+  cpSync(join(HERE, "../p3", src), join(WORK, "data/assets", src));
+  return Number(db.prepare("INSERT INTO assets (file, kind, name, mime, licence, source) VALUES (?, 'image', ?, 'image/png', 'own', 'uploaded (ChatGPT Images)')").run(src, name).lastInsertRowid);
+};
+const a1 = img("frame_en.png", "Ad scene 1"), a2 = img("frame_hi.png", "Ad scene 2"), a3 = img("img1.png", "Ad scene 3");
+const shotOf = (subject, camera) => ({ subject, action: "looks up slowly", setting: "hostel room at night, desk lamp, stacked books", camera, lighting: "warm amber lamp", mood: "tired but hopeful", motion: "steam curls from the cup", negative: "extra people, text, deformed hands" });
+const scene = (narration, onScreen, seconds, shot, image, imageState, clipState = "todo") => ({ narration, onScreen, seconds, shot, image, imageState, clip: null, clipState, note: "" });
+db.prepare("INSERT INTO ad_projects (title, brief, tools, stage, script, scriptApproved, style, scenes, extras) VALUES (?,?,?,?,?,?,?,?,?)").run(
+  "ChaiCup: 2am Study Fuel",
+  JSON.stringify({ product: "ChaiCup masala tea", idea: "A student at 2am needs energy before an exam", offer: "20% off", audience: "college students", cta: "Order on the website", seconds: 30, format: "9:16", style: "cinematic, warm", language: "Hinglish", tone: "relatable, light" }),
+  JSON.stringify({ text: "chatgpt", image: "chatgpt-images", video: "kling", voice: "windows", music: "suno" }),
+  "assets",
+  JSON.stringify({ title: "ChaiCup: 2am Study Fuel", hook: "Raat ke 2 baje, exam kal hai…", lines: ["Raat ke 2 baje, exam kal hai…", "Aankhein band ho rahi hain?", "ChaiCup masala chai — 60 second mein ready.", "Asli adrak, asli elaichi, full energy.", "Aaj hi order karo, 20% off!"], cta: "Aaj hi order karo, 20% off!", why: "Every student knows the 2am exam panic." }),
+  1,
+  JSON.stringify({ look: "cinematic, warm, realistic, shallow depth of field", palette: "amber, chai brown, cream, deep red", character: "a 20-year-old Indian student in a grey hoodie with round glasses", product: "a red paper cup with a white ChaiCup logo and steam" }),
+  JSON.stringify([
+    scene("Raat ke 2 baje, exam kal hai…", "2:00 AM", 6, shotOf("the student slumped over notes", "wide shot, slow push in"), a1, "approved", "approved"),
+    scene("Aankhein band ho rahi hain?", "", 5, shotOf("the student's heavy eyelids", "extreme close-up"), a2, "approved"),
+    scene("ChaiCup masala chai — 60 second mein ready.", "60 sec", 8, shotOf("the red ChaiCup cup on the desk", "macro, slow orbit"), a3, "todo"),
+    scene("Asli adrak, asli elaichi, full energy. Aaj hi order karo, 20% off!", "20% OFF", 8, shotOf("the student smiling, holding the cup", "medium shot, handheld"), null, "todo"),
+  ]),
+  JSON.stringify({ music: "warm lo-fi hip hop, 80 bpm, soft keys and tabla, no vocals", thumbnail: "student in grey hoodie holding a steaming red cup at 2am, lamp glow", captions: { youtube: "2 baje ka savior ☕ #shorts", instagram: "Exam night saviour ☕ Tag your study buddy!", facebook: "Late-night study? ChaiCup is ready in 60 seconds.", linkedin: "" }, hashtags: ["chai", "studentlife", "examseason", "masalachai", "latenightstudy"], adCopy: [{ headline: "Chai in 60 seconds", primary: "Real ginger, real cardamom. 20% off this week." }, { headline: "2am? Chai time.", primary: "The study buddy that never sleeps." }] }),
+);
+const waitingAd = Number(db.prepare("INSERT INTO ad_projects (title, brief, tools) VALUES (?,?,?)").run("Whiskers cat food reel", JSON.stringify({ product: "Whiskers cat food", idea: "Our cat judges every other food", offer: "", audience: "cat owners", cta: "Try a free sample", seconds: 15, format: "1:1", style: "cute, bright", language: "English", tone: "funny" }), JSON.stringify({ text: "chatgpt", image: "midjourney", video: "veo", voice: "elevenlabs", music: "library" })).lastInsertRowid);
+db.prepare("INSERT INTO ai_tasks (kind, refId, status, prompt, provider) VALUES ('ad-script', ?, 'waiting', 'Write the script…', 'manual')").run(waitingAd);

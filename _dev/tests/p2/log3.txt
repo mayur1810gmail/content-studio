@@ -1,0 +1,9 @@
+Database migrated to version 1.
+Database migrated to version 2.
+Database migrated to version 3.
+API on http://127.0.0.1:3099 · AI provider: Claude Code
+Job 1 (agent-step) done.
+Job 2 (agent-step) done.
+Job 3 (agent-step) attempt 1 failed: Claude Code exited with code 1. boom
+Job 3 (agent-step) attempt 2 failed: Claude Code exited with code 1. boom
+Job 3 (agent-step) attempt 3 failed: Claude Code exited with code 1. boom

@@ -1,0 +1,51 @@
+await size(1400, 900, false);
+await send("Page.navigate", { url: `http://127.0.0.1:${WEB_PORT}/#/today` });
+await wait(2500);
+
+const open = async (label) => {
+  await js(`[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Open' && b.closest('tr, li')?.textContent.includes(${JSON.stringify(label)}))?.click()`);
+  await wait(1500);
+};
+const pages = async (prefix, width) => {
+  for (const p of ["Assistant", "Flow", "Post maker", "Repurpose", "Workflows", "Cast"].filter((p) => !ONLY || p === ONLY)) {
+    await go(p);
+    await shot(`${prefix}-${p.replace(" ", "")}`, width);
+  }
+  if (ONLY) return;
+  await go("Post maker");
+  await open("5 signs");
+  await shot(`${prefix}-PostMaker-open`, width);
+  await go("Post maker");
+  await open("Haunted well");
+  await shot(`${prefix}-PostMaker-waiting`, width);
+  await go("Repurpose");
+  await open("haunted well");
+  await shot(`${prefix}-Repurpose-open`, width);
+  await go("Workflows");
+  await js(`[...document.querySelectorAll('button')].find((b) => b.textContent.includes('Edit'))?.click()`);
+  await wait(700);
+  await shot(`${prefix}-Workflows-builder`, width);
+  await go("Ad maker");
+  await open("Whiskers");
+  await js(`document.querySelectorAll('.stepper button')[3]?.click()`);
+  await wait(1500);
+  await js(`document.querySelector('.voice-service summary')?.click()`);
+  await wait(500);
+  await shot(`${prefix}-AdMaker-voice`, width);
+};
+await pages("d", 1400);
+if (!ONLY) {
+  await js(`localStorage.setItem('theme','light'); document.documentElement.dataset.theme='light'`);
+  await go("Flow");
+  await shot("d-Flow-light", 1400);
+  await go("Assistant");
+  await shot("d-Assistant-light", 1400);
+  await js(`localStorage.setItem('theme','dark'); document.documentElement.dataset.theme='dark'`);
+  await size(390, 844, true);
+  await wait(500);
+  await pages("m", 390);
+  await js(`document.querySelector('.topbar .only-mobile').click()`);
+  await wait(500);
+  await shot("m-menu", 390, false);
+}
+

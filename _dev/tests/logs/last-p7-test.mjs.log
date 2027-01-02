@@ -1,0 +1,87 @@
+PASS migrates to version 8
+PASS cast member needs a description
+PASS reference link must be https
+PASS cast member saved, duplicate refs removed
+PASS unknown reference picture refused
+PASS a reference picture can't be deleted while used
+PASS cast member edited, rest kept
+PASS post needs a topic
+PASS post created with its own idea, unknown platform dropped
+PASS plan prompt has topic, language, cast description
+PASS unreadable plan refused
+PASS plan saved: slides, clean hashtags, title
+PASS captions per platform
+PASS slide edited
+PASS missing slide is 404
+PASS slide picture prompt uses the cast and the tool's format
+PASS in-app slide image locked in free mode
+PASS all slides rendered (free, ffmpeg)
+PASS 4:5 slide is 1080×1350
+PASS drafts made for 3 platforms
+PASS X Thread draft is the thread
+PASS carousel draft: caption, hashtags, slide list, cover attached
+PASS rework prompt has the old slides and the note
+PASS too-short text refused
+PASS needs a format
+PASS repurpose started with an idea
+PASS prompt: source, formats, language, clip request (timestamps found)
+PASS pieces saved; unknown target and broken clip dropped
+PASS pieces became drafts
+PASS a post can be repurposed (same idea, no clips)
+PASS repurpose list + formats
+PASS end before start refused
+PASS part after the end refused
+PASS two clips cut
+PASS clip is 9:16 1080×1920 with sound
+PASS clip length matches the part
+PASS workflows can't approve
+PASS workflow needs a name
+PASS workflow saved
+PASS run started
+PASS no second run while one is going
+PASS run waits at the drafts step
+PASS drafts prompt has the idea
+PASS run done
+PASS run scheduled drafts and left the note
+PASS at most 2 a day, from tomorrow
+PASS nothing approved or posted by the workflow
+PASS ‘idea added’ trigger runs with the idea
+PASS daily trigger runs once a day
+PASS a step without an idea fails clearly
+PASS templates, step catalogue, runs
+PASS empty message refused
+PASS message saved, reply pending
+PASS chat prompt has the app context and the message
+PASS reply + actions; unknown tool dropped
+PASS nothing runs before you click
+PASS clicked action ran
+PASS idea added by the action
+PASS action skipped
+PASS Do all: post started with a link
+PASS skipped action not run
+PASS scoring in copy-paste mode points to Ideas
+PASS a failing action says why
+PASS chat cleared
+PASS flow has 3 lanes
+PASS flow counts
+PASS attention list has what needs you
+PASS failed workflow run listed
+PASS all speech services locked
+PASS Hindi voices listed
+PASS speech refused in free mode
+PASS speech needs a confirm click
+PASS Azure voice made (SSML, key header)
+PASS voice set on the script
+PASS Gemini voice made (PCM wrapped as WAV)
+PASS speech saved as one MP3
+PASS monthly character cap stops the third call
+PASS speech usage logged
+PASS slide image sent with the reference picture (edits)
+PASS size sent
+PASS ad created with the cast in its style guide
+PASS ad script prompt names the cast
+PASS cast wins over the AI's own character
+PASS cast removed from the ad
+PASS only the local fake was contacted
+
+85 passed, 0 failed

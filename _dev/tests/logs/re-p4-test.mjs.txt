@@ -1,0 +1,60 @@
+PASS migrates to version 5
+PASS views-only update keeps likes
+PASS retention over 100 refused
+PASS numbers for unposted refused
+PASS empty numbers refused
+PASS old views path still works
+PASS 7-day posts counted
+PASS previous period counted
+PASS grouped by platform and tag
+PASS best tag first
+PASS scheduled counted
+PASS follower growth
+PASS no silly posted-vs-scheduled claim
+PASS tag or language insight
+PASS score check insight
+PASS top and bottom posts
+PASS bad period refused
+PASS followers saved
+PASS follower history kept (one per day)
+PASS negative followers refused
+PASS bad goal metric refused
+PASS followers goal progress
+PASS posts goal capped at 100%
+PASS review started
+PASS second review while busy refused (or already done)
+PASS review finished by AI
+PASS lessons saved
+PASS actions saved (object and plain text)
+PASS stats snapshot kept
+PASS current actions listed
+PASS action done + own action
+PASS lessons feed the analyst prompt
+PASS bad brand stage refused
+PASS follow-up due counted
+PASS event added
+PASS bad event kind refused
+PASS last contact updated
+PASS pitch written
+PASS pitch prompt has brand and media kit
+PASS bad pitch status refused
+PASS sent → stage pitched + event
+PASS sample ad → video script
+PASS no duplicate script
+PASS zero payment refused
+PASS payment + won
+PASS income in analytics
+PASS media kit text
+PASS bad weekly day refused
+PASS scheduler made a review that waits for paste
+PASS second review while one waits refused
+PASS bad pasted reply refused
+PASS pasted reply accepted
+PASS manual review saved
+PASS new actions are current
+PASS weekly run marked for today
+PASS second pitch while waiting refused
+PASS waiting pitch deleted
+PASS review deleted
+
+58 passed, 0 failed

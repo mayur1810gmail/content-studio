@@ -1,0 +1,147 @@
+PASS migrates to version 10
+PASS first run: status says create an account
+PASS API refuses without a session (401 auth)
+PASS library files need a session too
+PASS OAuth return address stays reachable (protected by its state value)
+PASS short username refused
+PASS short password refused
+PASS common password refused
+PASS password containing the username refused
+PASS account created; cookie is HttpOnly + SameSite=Strict
+PASS password stored as a scrypt hash only
+PASS only the session token's hash is stored
+PASS a second account can't be created
+PASS signed in: API works
+PASS write from another site (Origin) refused
+PASS status shows the owner
+PASS wrong password: generic message
+PASS wrong username: same message (no hint)
+PASS login (username any case), 'keep me signed in' = 30 days
+PASS two sessions listed, this one marked
+PASS locked screen: API answers 'locked'
+PASS unlock with a wrong password fails
+PASS unlock with the password
+PASS connecting an account asks for the password again after 10 min
+PASS backup settings ask for the password
+PASS confirm with a wrong password fails
+PASS after confirming: sign-in address returned
+PASS YouTube connected through the fake sign-in
+PASS Facebook / Instagram connected (fake Graph)
+PASS tokens never sent to the browser
+PASS token encrypted in the database
+PASS keys listed as set, value never shown
+PASS connected accounts shown as encrypted
+PASS check list suggests 2-step sign-in
+PASS change password needs the current one
+PASS new password must differ
+PASS password changed
+PASS other device signed out by the password change
+PASS this device stays signed in
+PASS 2-step setup gives a key
+PASS wrong code doesn't turn it on
+PASS 2-step on, 8 recovery codes
+PASS 2-step key encrypted at rest
+PASS login now asks for the code
+PASS the same code can't be used twice (no replay)
+PASS login with the next code
+PASS a recovery code works
+PASS …only once
+PASS status: 2-step on, 7 codes left
+PASS sign out another device from the list
+PASS asset uploaded for the backup
+PASS plain backup made (.zip)
+PASS backup password needs 8+ characters
+PASS encrypted backup made (.csbk)
+PASS encrypted file is opaque (no readable names)
+PASS plain backup never carries the sign-in key
+PASS both listed
+PASS asset deleted after the backup
+PASS encrypted backup asks for its password
+PASS wrong backup password refused
+PASS preview shows what's inside
+PASS restore needs RESTORE typed
+PASS restored; safety copy made first
+PASS ideas are back to the backup
+PASS deleted library file is back
+PASS still signed in, 2-step kept (login isn't restored over)
+PASS saved sign-ins still open after restore
+PASS download link made
+PASS backup downloads
+PASS the same link can't be used twice
+PASS download needs a session
+PASS random file refused
+PASS zip-slip path refused, nothing written
+PASS zip without a manifest refused
+PASS backup from a newer version refused
+PASS path tricks in backup names refused
+PASS backup folder must be a full path
+PASS backup folder can't be inside the library
+PASS encrypt needs a saved password
+PASS schedule saved; password stored, never returned
+PASS backup password encrypted in settings
+PASS automatic backup is encrypted with the saved password
+PASS system status (dev mode)
+PASS restart button refuses in dev mode (restart the terminal)
+PASS start with Windows: script written to the Startup folder
+PASS …and removed
+PASS next-content needs past posts first
+PASS YouTube Studio CSV: 14 posts in, Total row skipped
+PASS importing again updates, no duplicates
+PASS Meta Business Suite CSV imported
+PASS columns mapped (format, views, saves, duration)
+PASS CSV without views/likes columns refused with a clear message
+PASS analysis: 14 YouTube posts measured
+PASS formats split (short / video)
+PASS topics recognised (horror)
+PASS language recognised (Hinglish)
+PASS title style recognised (question)
+PASS month-by-month timeline and 3-month trend
+PASS plain-language tips (12)
+PASS best and weakest posts
+PASS read 12 past uploads from YouTube (2 pages)
+PASS video details and numbers saved
+PASS read 3 Instagram posts; insights where permitted
+PASS paging link to another site is not followed
+PASS imports only read (no posting)
+PASS Instagram views from insights
+PASS next-content task created
+PASS prompt built from the numbers
+PASS prompt includes what works
+PASS reply pasted
+PASS ideas land in the Ideas inbox (source growth)
+PASS latest run shown with its ideas
+PASS bell notification for the new ideas
+PASS activity log records signup
+PASS activity log records login
+PASS activity log records login-failed
+PASS activity log records password-changed
+PASS activity log records 2step-on
+PASS activity log records account-connected
+PASS activity log records backup
+PASS activity log records restore
+PASS activity log records autostart
+PASS activity log holds no passwords or tokens
+PASS after 5 wrong tries: wait (even with the right password)
+PASS signed out
+PASS plain backup previewed on another computer
+PASS restored; 2 accounts flagged to reconnect (key not in plain backups)
+PASS this computer's login kept
+PASS safety copy made here too
+PASS encrypted backup restores sign-ins on another computer
+PASS accounts usable after the encrypted restore
+PASS still signed in as this computer's owner
+PASS npm run reset-login removes the login, keeps content
+PASS bg:start runs the app with no terminal
+PASS bg:status says running
+PASS a second start doesn't start twice
+PASS the app knows it's in background mode
+PASS restart from the app
+PASS still signed in after the restart
+PASS supervisor restarted the server after a crash
+PASS bg:autostart-on writes the Startup script
+PASS bg:autostart-off removes it
+PASS bg:stop
+PASS port free, state cleaned up
+PASS background log written to data/logs
+
+145 passed, 0 failed

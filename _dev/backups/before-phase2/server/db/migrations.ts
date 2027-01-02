@@ -1,0 +1,188 @@
+import type { DatabaseSync } from "node:sqlite";
+
+/**
+ * Ordered schema migrations. Each runs once, inside a transaction, and bumps
+ * PRAGMA user_version to its position (1-based). Never edit a migration that
+ * has shipped: add a new one instead.
+ */
+export const migrations: ((db: DatabaseSync) => void)[] = [
+  // 1. Prototype schema. Idempotent, so it also adopts databases created by
+  //    the prototype before migrations existed.
+  (db) => {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS ideas (id INTEGER PRIMARY KEY, text TEXT NOT NULL, language TEXT, format TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP);
+      CREATE TABLE IF NOT EXISTS drafts (id INTEGER PRIMARY KEY, ideaId INTEGER REFERENCES ideas(id), platform TEXT NOT NULL, title TEXT, body TEXT NOT NULL, status TEXT DEFAULT 'draft');
+      CREATE TABLE IF NOT EXISTS assets (id INTEGER PRIMARY KEY, ideaId INTEGER, file TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS records (id INTEGER PRIMARY KEY, type TEXT NOT NULL, data TEXT NOT NULL);
+    `);
+    addColumnIfMissing(db, "drafts", "date", "TEXT");
+    addColumnIfMissing(db, "drafts", "views", "INTEGER");
+  },
+
+  // 2. The brief's real tables. Moves prototype data out of `records`
+  //    and out of drafts.date / drafts.views.
+  (db) => {
+    // Ideas: split tone out of the old "tone: X" format string; add scoring fields.
+    addColumnIfMissing(db, "ideas", "tone", "TEXT");
+    addColumnIfMissing(db, "ideas", "score", "INTEGER");
+    addColumnIfMissing(db, "ideas", "tags", "TEXT NOT NULL DEFAULT '[]'");
+    addColumnIfMissing(db, "ideas", "status", "TEXT NOT NULL DEFAULT 'new'");
+    db.exec(`UPDATE ideas SET tone = substr(format, 7), format = NULL WHERE format LIKE 'tone: %'`);
+
+    // Assets: prepare for the asset library (voice, clips, licences, sources).
+    addColumnIfMissing(db, "assets", "kind", "TEXT NOT NULL DEFAULT 'image'");
+    addColumnIfMissing(db, "assets", "source", "TEXT");
+    addColumnIfMissing(db, "assets", "licence", "TEXT");
+    addColumnIfMissing(db, "assets", "created", "TEXT");
+    db.exec(`UPDATE assets SET created = CURRENT_TIMESTAMP WHERE created IS NULL`);
+
+    db.exec(`
+      CREATE TABLE drafts_new (
+        id INTEGER PRIMARY KEY,
+        ideaId INTEGER NOT NULL REFERENCES ideas(id) ON DELETE CASCADE,
+        platform TEXT NOT NULL,
+        title TEXT NOT NULL DEFAULT '',
+        body TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','approved','rejected','posted')),
+        created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+      INSERT INTO drafts_new (id, ideaId, platform, title, body, status)
+        SELECT id, ideaId, platform, COALESCE(title, ''), body,
+               CASE WHEN status IN ('draft','approved','rejected','posted') THEN status ELSE 'draft' END
+        FROM drafts WHERE ideaId IN (SELECT id FROM ideas);
+
+      CREATE TABLE versions (
+        id INTEGER PRIMARY KEY,
+        draftId INTEGER NOT NULL REFERENCES drafts(id) ON DELETE CASCADE,
+        title TEXT NOT NULL DEFAULT '',
+        body TEXT NOT NULL,
+        created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+      CREATE INDEX versions_draft ON versions(draftId);
+
+      CREATE TABLE channels (
+        id INTEGER PRIMARY KEY,
+        name TEXT NOT NULL,
+        platform TEXT, handle TEXT, niche TEXT, link TEXT,
+        followers INTEGER,
+        status TEXT,
+        created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+
+      CREATE TABLE schedule (
+        id INTEGER PRIMARY KEY,
+        draftId INTEGER NOT NULL UNIQUE REFERENCES drafts(id) ON DELETE CASCADE,
+        channelId INTEGER REFERENCES channels(id) ON DELETE SET NULL,
+        date TEXT NOT NULL,
+        time TEXT,
+        created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+      CREATE INDEX schedule_date ON schedule(date);
+
+      CREATE TABLE metrics (
+        id INTEGER PRIMARY KEY,
+        draftId INTEGER NOT NULL REFERENCES drafts(id) ON DELETE CASCADE,
+        recorded TEXT NOT NULL DEFAULT (date('now')),
+        views INTEGER, likes INTEGER, comments INTEGER, shares INTEGER, followers INTEGER
+      );
+      CREATE INDEX metrics_draft ON metrics(draftId, recorded);
+
+      CREATE TABLE brands (
+        id INTEGER PRIMARY KEY,
+        name TEXT NOT NULL,
+        contact TEXT, stage TEXT,
+        value REAL,
+        followUp TEXT,
+        notes TEXT,
+        created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+
+      CREATE TABLE transactions (
+        id INTEGER PRIMARY KEY,
+        date TEXT NOT NULL,
+        item TEXT NOT NULL,
+        kind TEXT NOT NULL CHECK (kind IN ('income','expense')),
+        amount REAL NOT NULL,
+        category TEXT,
+        brandId INTEGER REFERENCES brands(id) ON DELETE SET NULL,
+        created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+
+      CREATE TABLE goals (
+        id INTEGER PRIMARY KEY,
+        goal TEXT NOT NULL,
+        due TEXT,
+        status TEXT,
+        created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+
+      CREATE TABLE scripts (
+        id INTEGER PRIMARY KEY,
+        title TEXT NOT NULL,
+        script TEXT NOT NULL,
+        look TEXT,
+        created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+
+      CREATE TABLE jobs (
+        id INTEGER PRIMARY KEY,
+        type TEXT NOT NULL,
+        payload TEXT NOT NULL DEFAULT '{}',
+        status TEXT NOT NULL DEFAULT 'queued' CHECK (status IN ('queued','running','done','failed')),
+        attempts INTEGER NOT NULL DEFAULT 0,
+        maxAttempts INTEGER NOT NULL DEFAULT 3,
+        runAt TEXT NOT NULL DEFAULT (datetime('now')),
+        result TEXT,
+        error TEXT,
+        created TEXT NOT NULL DEFAULT (datetime('now')),
+        started TEXT,
+        finished TEXT
+      );
+      CREATE INDEX jobs_next ON jobs(status, runAt);
+
+      -- Old drafts.date / drafts.views -> schedule / metrics
+      INSERT INTO schedule (draftId, date)
+        SELECT d.id, o.date FROM drafts o JOIN drafts_new d ON d.id = o.id WHERE COALESCE(o.date, '') <> '';
+      INSERT INTO metrics (draftId, views)
+        SELECT d.id, o.views FROM drafts o JOIN drafts_new d ON d.id = o.id WHERE o.views IS NOT NULL;
+
+      DROP TABLE drafts;
+      ALTER TABLE drafts_new RENAME TO drafts;
+      CREATE INDEX drafts_idea ON drafts(ideaId);
+
+      -- Prototype records -> real tables
+      INSERT INTO channels (name, platform, handle, niche, link, followers, status)
+        SELECT json_extract(data, '$."account name"'), json_extract(data, '$.platform'), json_extract(data, '$.handle'),
+               json_extract(data, '$.niche'), json_extract(data, '$.link'),
+               CAST(NULLIF(json_extract(data, '$.followers'), '') AS INTEGER), json_extract(data, '$.status')
+        FROM records WHERE type = 'Accounts' AND COALESCE(json_extract(data, '$."account name"'), '') <> '';
+      INSERT INTO brands (name, contact, stage, value, followUp)
+        SELECT json_extract(data, '$.brand'), json_extract(data, '$.contact'), json_extract(data, '$.stage'),
+               CAST(NULLIF(json_extract(data, '$.value'), '') AS REAL), NULLIF(json_extract(data, '$."follow up date"'), '')
+        FROM records WHERE type = 'Brands' AND COALESCE(json_extract(data, '$.brand'), '') <> '';
+      INSERT INTO transactions (date, item, kind, amount)
+        SELECT COALESCE(NULLIF(json_extract(data, '$.date'), ''), date('now')), json_extract(data, '$.item'), 'income',
+               CAST(json_extract(data, '$.income') AS REAL)
+        FROM records WHERE type = 'Money' AND CAST(COALESCE(json_extract(data, '$.income'), 0) AS REAL) > 0;
+      INSERT INTO transactions (date, item, kind, amount)
+        SELECT COALESCE(NULLIF(json_extract(data, '$.date'), ''), date('now')), json_extract(data, '$.item'), 'expense',
+               CAST(json_extract(data, '$.expense') AS REAL)
+        FROM records WHERE type = 'Money' AND CAST(COALESCE(json_extract(data, '$.expense'), 0) AS REAL) > 0;
+      INSERT INTO goals (goal, due, status)
+        SELECT json_extract(data, '$.goal'), NULLIF(json_extract(data, '$."due date"'), ''), json_extract(data, '$.status')
+        FROM records WHERE type = 'Goals' AND COALESCE(json_extract(data, '$.goal'), '') <> '';
+      INSERT INTO scripts (title, script)
+        SELECT json_extract(data, '$.title'), json_extract(data, '$.script')
+        FROM records WHERE type = 'Videos' AND json_extract(data, '$.script') IS NOT NULL;
+
+      -- Kept, not dropped, in case anything was missed. Safe to drop later.
+      ALTER TABLE records RENAME TO records_legacy;
+    `);
+  },
+];
+
+function addColumnIfMissing(db: DatabaseSync, table: string, column: string, type: string) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+  if (!cols.some((c) => c.name === column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+}

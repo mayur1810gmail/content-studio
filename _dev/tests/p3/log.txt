@@ -1,0 +1,7 @@
+Database migrated to version 1.
+Database migrated to version 2.
+Database migrated to version 3.
+Database migrated to version 4.
+API on http://127.0.0.1:3099 · AI provider: Copy and paste
+Job 1 (render-video) done.
+Job 2 (render-video) attempt 1 failed: Could not read the length of that file.
